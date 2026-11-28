@@ -139,7 +139,7 @@ export function DogFeeCard({ booking }: { booking: DogFeeBooking }) {
         <div style={{ marginTop: 14 }}>
           <textarea value={draft} onChange={(e) => { setDraft(e.target.value); setConfirming(false); }} rows={10} className="form-input" style={{ resize: "vertical", marginBottom: 10 }} />
           {draft.includes("[ZAHLUNGSWEG EINTRAGEN]") && (
-            <div style={{ fontSize: 12, color: "#fcd34d", marginBottom: 8 }}>Bitte den Platzhalter durch den Zahlungsweg ersetzen (PayPal-Link oder Bankverbindung).</div>
+            <div style={{ fontSize: 12, color: "#fcd34d", marginBottom: 8 }}>Bitte den Platzhalter ersetzen.</div>
           )}
           {!confirming ? (
             <div style={{ display: "flex", gap: 8 }}>
