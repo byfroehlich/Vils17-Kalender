@@ -89,7 +89,7 @@ export async function setPetFeeStatus(params: {
   return updated;
 }
 
-/** Vorschlagstext für die Anforderung (Zahlungsweg aus PET_FEE_PAYMENT_TEXT). */
+/** Vorschlagstext für die Anforderung (PayPal-Link aus PET_FEE_PAYMENT_TEXT, optional). */
 export async function petFeeDraft(organizationId: string, bookingId: string) {
   const b = await load(organizationId, bookingId);
   const fee = petFee(b);

@@ -140,22 +140,24 @@ export const PET_FEE_LABEL: Record<PetFeeState, string> = {
 const euro = (n: number) => `${n.toLocaleString("de-AT", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 
 /**
- * Vorschlag für die Nachricht an den Gast. Zahlungsweg aus PET_FEE_PAYMENT_TEXT
- * (z.B. PayPal-Link oder Bankverbindung) — ohne diese Variable bleibt ein
- * Platzhalter stehen, den Mathias vor dem Senden ersetzt.
+ * Vorschlag für die Nachricht an den Gast (Entscheidung Mathias 28.11.2026: kurz, ohne
+ * Gedankenstriche; bar geben, auf den Küchentisch legen oder per PayPal).
+ * PET_FEE_PAYMENT_TEXT = PayPal-Link (z.B. paypal.me/…). Fehlt er, entfällt PayPal im Text.
  */
 export function petFeeMessage(p: { guestName: string; dogs: number; nights: number; amount: number; paymentText?: string | null }): string {
   const vorname = p.guestName.trim().split(/\s+/)[0] ?? p.guestName;
-  const hund = p.dogs === 1 ? "eurem Hund" : `euren ${p.dogs} Hunden`;
-  const zahlung = p.paymentText?.trim() || "[ZAHLUNGSWEG EINTRAGEN]";
-  // Entscheidung Mathias 31.10.2026: angefordert wird erst, wenn die Gäste vor Ort sind – daher „bis zur Abreise“.
+  const hund = p.dogs === 1 ? "euren Hund" : `eure ${p.dogs} Hunde`;
+  const proHund = p.dogs === 1 ? "" : " pro Hund";
+  const paypal = p.paymentText?.trim();
+  const naechte = `${p.nights} ${p.nights === 1 ? "Nacht" : "Nächten"}`;
+  // Angefordert wird erst, wenn die Gäste vor Ort sind (Entscheidung Mathias 31.10.2026).
   return [
     `Hallo ${vorname},`,
     "",
-    `schön, dass ihr mit ${hund} bei uns seid – wir hoffen, ihr habt eine richtig schöne Zeit in Vils!`,
-    `Für Hunde berechnen wir ${euro(PET_FEE_PER_NIGHT)} pro Hund und Nacht. Bei ${p.nights} ${p.nights === 1 ? "Nacht" : "Nächten"} sind das ${euro(p.amount)}. Das ist im Buchungspreis nicht enthalten.`,
-    "Ich bitte dich, den Betrag bis zu deiner Abreise zu begleichen.",
-    zahlung,
+    `für ${hund} berechnen wir ${euro(PET_FEE_PER_NIGHT)}${proHund} pro Nacht, bei ${naechte} also ${euro(p.amount)}.`,
+    paypal
+      ? `Gib es uns gern bar, leg es auf den Küchentisch oder schick es per PayPal: ${paypal}`
+      : "Gib es uns gern bar oder leg es einfach auf den Küchentisch.",
     "",
     "Danke dir und liebe Grüße",
     "Mathias",

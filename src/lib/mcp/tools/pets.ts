@@ -203,7 +203,7 @@ export const hundegebuehrAnfordern = defineTool({
       return preview(`Hundegebühr ${draft.fee.amount} € bei ${draft.booking.guestName} anfordern (Nachricht über Smoobu, danach Stand „angefordert“).`, {
         ...zeile(draft.booking),
         text,
-        ...(draft.paymentConfigured ? {} : { achtung: "Zahlungsweg fehlt (PET_FEE_PAYMENT_TEXT nicht gesetzt) — Platzhalter im Text ersetzen." }),
+        ...(draft.paymentConfigured ? {} : { hinweis_zahlung: "Ohne PayPal-Link (PET_FEE_PAYMENT_TEXT): nur bar bzw. Küchentisch." }),
       });
     }
     const updated = await act(() => requestPetFee({ organizationId: ctx.organizationId, bookingId: args.buchung_id, text, actor: via(ctx) }));

@@ -66,12 +66,18 @@ describe("petFee", () => {
   it("kein Hund", () => {
     expect(petFee({ ...base, petCount: 0, channelName: "Booking.com" }).state).toBe("KEINE");
   });
-  it("Nachricht nennt Betrag; ohne Zahlungsweg Platzhalter", () => {
+  it("Nachricht kurz, ohne Gedankenstriche; bar/Küchentisch, PayPal nur mit Link", () => {
     const t = petFeeMessage({ guestName: "Barbara Baumgartner", dogs: 1, nights: 5, amount: 75 });
     expect(t).toMatch(/Hallo Barbara/);
     expect(t).toMatch(/75 €/);
-    expect(t).toMatch(/\[ZAHLUNGSWEG EINTRAGEN\]/);
-    expect(petFeeMessage({ guestName: "B", dogs: 1, nights: 5, amount: 75, paymentText: "PayPal: paypal.me/x" })).not.toMatch(/ZAHLUNGSWEG/);
+    expect(t).toMatch(/bar/);
+    expect(t).toMatch(/Küchentisch/);
+    expect(t).not.toMatch(/PayPal|ZAHLUNGSWEG|[–—]/);
+    expect(t.length).toBeLessThan(220);
+    const mit = petFeeMessage({ guestName: "B", dogs: 2, nights: 2, amount: 60, paymentText: "paypal.me/x" });
+    expect(mit).toMatch(/per PayPal: paypal\.me\/x/);
+    expect(mit).toMatch(/eure 2 Hunde/);
+    expect(mit).not.toMatch(/[–—]/);
   });
 });
 
@@ -270,21 +276,19 @@ describe("hunde_pruefen", () => {
     expect((await prisma.booking.findUniqueOrThrow({ where: { id: world.bookings.b5.id } })).petCount).toBe(0);
   });
 
-  it("Hundegebühr: Übersicht, Anforderung mit Vorschau, ohne Zahlungsweg kein Senden, dann senden und Status", async () => {
+  it("Hundegebühr: Übersicht, Anforderung mit Vorschau, ohne PayPal-Link senden, Status", async () => {
     await call("hunde_pruefen", { bestaetigt: true });
     const u = await call("hunde_uebersicht");
     const eva = u.result.buchungen.find((x: any) => x.gast === "Eva Klein");
     expect(eva).toMatchObject({ hunde: 1, naechte: 3, gebuehr: 45, gebuehr_status: "noch nicht angefordert" });
 
     const v = await call("hundegebuehr_anfordern", { buchung_id: world.bookings.b5.id });
-    expect(v.result).toMatchObject({ vorschau: true, achtung: expect.stringMatching(/Zahlungsweg/) });
+    expect(v.result).toMatchObject({ vorschau: true, hinweis_zahlung: expect.stringMatching(/PayPal/) });
     expect(v.result.text).toMatch(/45 €/);
-
-    const blocked = await call("hundegebuehr_anfordern", { buchung_id: world.bookings.b5.id, bestaetigt: true });
-    expect(blocked.ok).toBe(false);
+    expect(v.result.text).not.toMatch(/PayPal/);
     expect(posts).toHaveLength(0);
 
-    process.env.PET_FEE_PAYMENT_TEXT = "Überweisung oder PayPal: paypal.me/test";
+    process.env.PET_FEE_PAYMENT_TEXT = "paypal.me/test";
     const s = await call("hundegebuehr_anfordern", { buchung_id: world.bookings.b5.id, bestaetigt: true });
     expect(s.result).toMatchObject({ ausgefuehrt: true, gesendet: true, gebuehr_status: "angefordert" });
     expect(posts).toHaveLength(1);
