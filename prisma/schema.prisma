@@ -58,6 +58,11 @@ model Organization {
   // Letzter Lauf der Sonderwunsch-Erkennung in den Gästechats (gedrosselt, siehe note-suggestions.ts)
   noteScanAt        DateTime?
   petScanAt         DateTime? // letzte automatische Hundeprüfung (dog-care-message.ts)
+  // Erinnerung „Gästechats warten auf Antwort“ (Mathias 28.11.2026, guest-chat-reminder.ts):
+  // Fingerabdruck der gemeldeten offenen Nachrichten, Zeitpunkt der letzten Meldung und der letzten Prüfung
+  chatReminderKey    String?
+  chatReminderSentAt DateTime?
+  chatCheckAt        DateTime?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 

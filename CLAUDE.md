@@ -253,6 +253,7 @@ Gerät nicht angemeldet, Anmeldung abgelaufen oder Versand fehlgeschlagen.
 | Ohne Reinigungskraft (≤ 7 Tage) | Admin/Verwaltung | `runReminders` |
 | Wäsche reicht nicht (Bestand, 14 Tage) — einmal je Lage, „Kurzfristig“ bei Engpass ≤ 3 Tage | Admin/Verwaltung | `maybeSendLaundryAlert` (in `runReminders`) |
 | Neue Gästenachricht (sofort) | Admin/Verwaltung | Smoobu-Webhook `newMessage` |
+| Gästechat wartet > 2 h (alle kommenden Buchungen; gleiche Lage erst nach 24 h erneut, 7–21 Uhr) | Admin/Verwaltung | `maybeSendChatReminder` (in `runReminders`) |
 
 Warnungen werden gebündelt (eine Nachricht pro Art) und pro Auftrag nur einmal
 verschickt (`*ReminderSentAt`). Ausnahme Wäsche (31.10.2026): keine Warnung pro Buchung mehr, sondern
@@ -357,6 +358,11 @@ Entscheidung Mathias 30.10.2026: **15 € pro Hund und Nacht**, beide Wohnungen.
 - Seite `/messages` („Gäste“): wartende Chats + offene Hundegebühren. Wochenplan warnt.
 - **Anfordern erst bei Anreise** (Entscheidung Mathias 31.10.2026): Die Gebühr wird verlangt, wenn die Gäste vor Ort
   sind — „Zu erledigen“ zeigt die Hundegebühr erst ab dem Anreisetag (`checkIn ≤ heute ≤ checkOut`), nie vorab.
+- **Alle kommenden Buchungen** (Mathias 28.11.2026, „Uns entgehen zu viele Nachrichten“): `findUnansweredChats` prüft ohne
+  Anreise-Fenster jede Buchung mit Abreise ab heute (bis 150, 6 parallel) — vorher nur Anreisen ≤ 30 Tage, Fragen zu Buchungen
+  im Februar/Mai blieben so wochenlang liegen. Gilt für „Zu erledigen“, `/messages` und MCP `offene_gaestenachrichten`.
+  Erinnerung `src/lib/guest-chat-reminder.ts`: stündlich geprüft, was > 2 h offen ist, wird gemeldet (ohne Name/Text).
+  Tests: `tests/gaestechat-erinnerung.test.ts`.
 - **Gästechat „Erledigt – keine Antwort nötig“** (Entscheidung Mathias 31.10.2026): Knopf je Chat auf `/messages`
   (`POST /api/bookings/[id]/chat-done`, `markChatDone`), MCP `gaestechat_erledigt` (messages:write, `bestaetigt`).
   Gespeichert wird die ID der letzten Gastnachricht (`Booking.chatDoneMessageId`); schreibt der Gast erneut, ist der
