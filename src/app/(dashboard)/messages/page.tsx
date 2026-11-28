@@ -27,7 +27,7 @@ export default async function MessagesPage() {
 
   const today = todayVienna();
   const [chats, dogBookings, suggestions] = await Promise.all([
-    findUnansweredChats({ organizationId, days: 30 }),
+    findUnansweredChats({ organizationId }),
     prisma.booking.findMany({
       where: { organizationId, status: "confirmed", petCount: { gt: 0 }, checkOut: { gte: today }, checkIn: { lt: addDays(today, 366) } },
       orderBy: { checkIn: "asc" },

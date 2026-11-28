@@ -195,7 +195,7 @@ export async function loadTodos(organizationId: string, opts: { now?: Date; with
   let chatsUnchecked = false;
   if (opts.withChats !== false) {
     const chats = await Promise.race([
-      findUnansweredChats({ organizationId, days: 30 }).catch(() => null),
+      findUnansweredChats({ organizationId }).catch(() => null),
       new Promise<null>((r) => setTimeout(() => r(null), CHAT_CHECK_BUDGET_MS)),
     ]);
     if (!chats) chatsUnchecked = true;

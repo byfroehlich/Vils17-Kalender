@@ -4,6 +4,7 @@ import { loadLaundryPlan } from "./laundry-proposal";
 import { laundryAlert, LAUNDRY_ALERT_DAYS, LAUNDRY_ALERT_SHORT_NOTICE_DAYS } from "./laundry-order";
 import { laundryText, LAUNDRY_ITEMS } from "./laundry-quantity";
 import { UNCONFIRMED_GUEST_COUNT, GUEST_COUNT_WARN_DAYS } from "./guest-count";
+import { maybeSendChatReminder } from "./guest-chat-reminder";
 
 // ─── Zeit in Vils (Europe/Vienna) ─────────────────────────────────────────────
 // Buchungsdaten liegen als UTC-Mitternacht des Kalendertags in der DB
@@ -134,6 +135,9 @@ export async function runReminders(organizationId: string) {
 
   // Admin: Wäsche-Bestand im Keller reicht nicht (eine Meldung je neuer Lage, nicht pro Buchung)
   if (await maybeSendLaundryAlert(organizationId)) result.laundryReminders = 1;
+
+  // Admin: Gästechats, die seit über 2 Stunden auf eine Antwort warten (alle kommenden Buchungen)
+  await maybeSendChatReminder(organizationId).catch((e) => console.error("[erinnerung] Gästechats:", e));
 
   return result;
 }

@@ -5,13 +5,18 @@ import { logAudit } from "./audit";
 import { recordSeen, type MessageTime } from "./message-seen";
 
 // Chats, bei denen die letzte Nachricht vom Gast kommt — gemeinsam für die
-// Seite „Gästechat“ und das MCP-Tool offene_gaestenachrichten.
+// Seite „Gästechat“, „Zu erledigen“, die Erinnerung und das MCP-Tool offene_gaestenachrichten.
+// Seit 28.11.2026 (Mathias: „Uns entgehen zu viele Nachrichten“) werden ALLE aktuellen und
+// kommenden Buchungen geprüft, nicht mehr nur die Anreisen der nächsten 30 Tage — Gäste
+// schreiben oft Monate vor der Anreise (Hund, Schlafzimmer, Raucher …).
 // Antworten, die direkt in der Airbnb- oder Booking-App geschrieben wurden,
 // kommen nicht zu Smoobu zurück — solche Chats erscheinen hier trotzdem als offen.
 
-export const MAX_CHATS = 25;
+export const MAX_CHATS = 150;
+const PARALLEL = 6;
 
-export async function findUnansweredChats(params: { organizationId: string; days?: number; apartmentId?: string | null }) {
+/** `days` begrenzt optional die Anreise (ab heute); ohne `days` alle Buchungen mit Abreise ab heute. */
+export async function findUnansweredChats(params: { organizationId: string; days?: number | null; apartmentId?: string | null }) {
   const today = todayVienna();
   const rows = await prisma.booking.findMany({
     where: {
@@ -20,7 +25,7 @@ export async function findUnansweredChats(params: { organizationId: string; days
       smoobuId: { not: null },
       ...(params.apartmentId ? { apartmentId: params.apartmentId } : {}),
       checkOut: { gte: today },
-      checkIn: { lt: addDays(today, (params.days ?? 30) + 1) },
+      ...(params.days ? { checkIn: { lt: addDays(today, params.days + 1) } } : {}),
     },
     orderBy: { checkIn: "asc" },
     take: MAX_CHATS + 1,
@@ -33,7 +38,8 @@ export async function findUnansweredChats(params: { organizationId: string; days
 
   const open: { booking: (typeof rows)[number]; last: { id: string; text: string; betreff: string | null; time: MessageTime | null } }[] = [];
   const errors: { booking: (typeof rows)[number]; error: string }[] = [];
-  for (const b of rows.slice(0, MAX_CHATS)) {
+  const list = rows.slice(0, MAX_CHATS);
+  const check = async (b: (typeof rows)[number]) => {
     try {
       const { messages } = await fetchGuestMessages(b.smoobuId as number, 3);
       const last = lastMessage(messages);
@@ -43,7 +49,10 @@ export async function findUnansweredChats(params: { organizationId: string; days
     } catch (err) {
       errors.push({ booking: b, error: err instanceof Error ? err.message : String(err) });
     }
-  }
+  };
+  // Mehrere Chats gleichzeitig (Smoobu erlaubt 700 Anfragen/Min) – sonst dauert die Prüfung aller Buchungen zu lange
+  for (let i = 0; i < list.length; i += PARALLEL) await Promise.all(list.slice(i, i + PARALLEL).map(check));
+  open.sort((a, b) => a.booking.checkIn.getTime() - b.booking.checkIn.getTime());
   return { checked: Math.min(rows.length, MAX_CHATS), truncated: rows.length > MAX_CHATS, open, errors };
 }
 

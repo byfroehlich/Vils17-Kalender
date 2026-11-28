@@ -81,17 +81,17 @@ export const offeneGaestenachrichten = defineTool({
   name: "offene_gaestenachrichten",
   title: "Unbeantwortete Gästenachrichten",
   description:
-    "Prüft die Chats aller aktuellen und kommenden Buchungen (Vorgabe: Abreise ab heute, Anreise in den nächsten 30 Tagen) und " +
+    "Prüft die Chats ALLER aktuellen und kommenden Buchungen (Abreise ab heute, egal wie weit die Anreise weg ist) und " +
     "listet die, bei denen die letzte Nachricht vom Gast kommt — also eine Antwort fehlt. Für „Muss ich jemandem antworten?“. " +
-    "Fragt Smoobu je Buchung einzeln ab (höchstens 25 Buchungen).",
+    "Fragt Smoobu je Buchung ab (höchstens 150 Buchungen).",
   scope: "messages:read",
   input: {
-    tage: z.number().int().min(1).max(120).optional().describe("Anreisen bis so viele Tage ab heute einbeziehen (Vorgabe 30)"),
+    tage: z.number().int().min(1).max(400).optional().describe("Nur Anreisen bis so viele Tage ab heute (Vorgabe: alle aktuellen und kommenden Buchungen)"),
     wohnung: wohnungFilter,
   },
   async handler(args, ctx) {
     const apartmentId = await resolveApartmentId(ctx.organizationId, args.wohnung);
-    const r = await findUnansweredChats({ organizationId: ctx.organizationId, days: args.tage ?? 30, apartmentId });
+    const r = await findUnansweredChats({ organizationId: ctx.organizationId, days: args.tage ?? null, apartmentId });
     return {
       geprueft: r.checked,
       ...(r.truncated ? { hinweis: `Mehr als ${MAX_CHATS} Buchungen im Zeitraum — nur die ersten ${MAX_CHATS} geprüft. Zeitraum verkürzen.` } : {}),
