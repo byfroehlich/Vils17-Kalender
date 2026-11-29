@@ -49,11 +49,30 @@ export interface GuestMessage {
 }
 
 const TIME_FIELDS = ["createdAt", "created_at", "sentAt", "sent_at", "date", "created", "timestamp"] as const;
+/**
+ * Smoobu liefert Zeitpunkte ohne Zeitzone („2026-11-29 15:17:02“) in Wiener Ortszeit. Ohne Angabe würde der Server
+ * (UTC) sie als UTC lesen – die Anzeige lag dann eine Stunde (Sommer: zwei) in der Zukunft (Fehler 29.11.2026).
+ */
+export function viennaWallTime(v: string): Date {
+  const iso = v.trim().replace(" ", "T");
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(iso)) return new Date(iso);
+  const alsUtc = new Date(iso + "Z");
+  if (Number.isNaN(alsUtc.getTime())) return alsUtc;
+  // Versatz Wien zu UTC an diesem Zeitpunkt bestimmen (zweimal, damit die Sommerzeit-Grenze stimmt)
+  let t = alsUtc.getTime();
+  for (let i = 0; i < 2; i++) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Vienna", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+    const wand = Date.UTC(+p.year!, +p.month! - 1, +p.day!, +p.hour!, +p.minute!, +p.second!);
+    t += alsUtc.getTime() - wand;
+  }
+  return new Date(t);
+}
+
 function messageTime(m: Record<string, unknown>): string | null {
   for (const f of TIME_FIELDS) {
     const v = m[f];
     if (typeof v !== "string" && typeof v !== "number") continue;
-    const d = typeof v === "number" ? new Date(v < 1e12 ? v * 1000 : v) : new Date(v.includes("T") || v.includes("Z") ? v : v.replace(" ", "T"));
+    const d = typeof v === "number" ? new Date(v < 1e12 ? v * 1000 : v) : viennaWallTime(v);
     if (!Number.isNaN(d.getTime())) return d.toISOString();
   }
   return null;
