@@ -22,7 +22,6 @@ import { calculateLaundryQuantity, emptyLaundryQuantity, parseLaundryBeds, LAUND
 export const DEFAULT_RESERVE: LaundryQuantity = {
   beds: 2,
   sheets90: 1,
-  sheets200: 1,
   duvetCovers: 2,
   pillowCases: 2,
   towels: 3,

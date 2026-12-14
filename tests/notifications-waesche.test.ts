@@ -106,7 +106,7 @@ describe("Wäsche-Warnung nach Bestand", () => {
   it("unbekannte Gästezahl (Booking.com): Planung mit voller Belegung der Wohnung", async () => {
     await prisma.apartment.update({
       where: { id: world.penthouse.id },
-      data: { laundryBeds: [{ width: 200, persons: 2 }, { width: 180, persons: 2 }, { width: 90, persons: 1 }] },
+      data: { laundryBeds: [{ width: 180, persons: 2 }, { width: 180, persons: 2 }, { width: 90, persons: 1 }] },
     });
     await countTowels(23); // reicht für 1 Gast, nicht für 5
     await book({ ci: "2026-11-07", co: "2026-11-09", n: 1, unknown: true });
@@ -115,7 +115,7 @@ describe("Wäsche-Warnung nach Bestand", () => {
   });
 
   it("von Hand korrigierte Gästezahl gilt, auch wenn Smoobu keine geliefert hat", async () => {
-    await prisma.apartment.update({ where: { id: world.penthouse.id }, data: { laundryBeds: [{ width: 200, persons: 2 }, { width: 180, persons: 2 }] } });
+    await prisma.apartment.update({ where: { id: world.penthouse.id }, data: { laundryBeds: [{ width: 180, persons: 2 }, { width: 180, persons: 2 }] } });
     await countTowels(23);
     const b = await book({ ci: "2026-11-07", co: "2026-11-09", n: 1, unknown: true });
     await prisma.booking.update({ where: { id: b.id }, data: { guestCountManual: true, guestCountSource: "manual" } });

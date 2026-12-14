@@ -22,7 +22,6 @@ const mengen = z
   .object({
     spannbettlaken: z.number().int().min(0).max(999).optional().describe("Spannbettlaken 180 × 200"),
     spannbettlaken_90: z.number().int().min(0).max(999).optional().describe("Spannbettlaken 90 × 200"),
-    spannbettlaken_200: z.number().int().min(0).max(999).optional().describe("Spannbettlaken 200–220 × 200"),
     bettbezuege: z.number().int().min(0).max(999).optional(),
     kissenbezuege: z.number().int().min(0).max(999).optional(),
     handtuecher_gross: z.number().int().min(0).max(999).optional(),
@@ -36,7 +35,6 @@ const mengen = z
 const MAP: Record<keyof z.infer<typeof mengen>, keyof LaundryQuantity> = {
   spannbettlaken: "beds",
   spannbettlaken_90: "sheets90",
-  spannbettlaken_200: "sheets200",
   bettbezuege: "duvetCovers",
   kissenbezuege: "pillowCases",
   handtuecher_gross: "towels",
@@ -60,7 +58,7 @@ export const waescheBedarf = defineTool({
   description:
     "Rechnet aus, wie viel Wäsche bestellt werden muss, damit sie in den nächsten N Tagen (Vorgabe 14) nicht ausgeht: " +
     "Bedarf aller Anreisen + Reserve je Teil − Bestand im Keller (letzte Zählung, fortgeschrieben, nur angekommene Lieferungen) − bestellte, noch nicht angekommene Lieferungen. " +
-    "Je Anreise 1 Badvorleger, Küchentücher; je Gast Waschlappen, kleines und großes Handtuch, Kissen- und Bettbezug; je belegtem Bett ein Spannbettlaken in seiner Größe (90/180/200, siehe waesche_betten). " +
+    "Je Anreise 1 Badvorleger, Küchentücher; je Gast Waschlappen, kleines und großes Handtuch, Kissen- und Bettbezug; je belegtem Bett ein Spannbettlaken in seiner Größe (90/180, siehe waesche_betten). " +
     "Für „Wie viel Wäsche müssen wir bestellen?“. Bestellt nicht selbst.",
   scope: "cleaning:read",
   input: {
@@ -228,7 +226,7 @@ export const waescheReserve = defineTool({
 // ─── waesche_betten ───────────────────────────────────────────────────────────
 
 const bett = z.object({
-  breite: z.union([z.literal(90), z.literal(180), z.literal(200)]).describe("Spannbettlaken-Größe: 90 (bis 100 cm breit), 180, 200 (200–220)"),
+  breite: z.union([z.literal(90), z.literal(180)]).describe("Spannbettlaken-Größe: 90 (bis 100 cm breit) oder 180 – kein 200er"),
   personen: z.number().int().min(1).max(4),
 }).strict();
 
@@ -237,7 +235,7 @@ export const waescheBetten = defineTool({
   title: "Betten je Wohnung (Spannbettlaken-Größen)",
   description:
     "Legt die Betten einer Wohnung in Belegungsreihenfolge fest, damit die Wäsche-Rechnung Spannbettlaken in der richtigen Größe nimmt. " +
-    "Beispiel Penthouse: [{breite:200,personen:2},{breite:180,personen:2},{breite:90,personen:1}] → 1–2 Gäste ein 200er, 3–4 zusätzlich ein 180er, 5 zusätzlich ein 90er. " +
+    "Beispiel Penthouse: [{breite:180,personen:2},{breite:180,personen:2},{breite:90,personen:1}] → 1–2 Gäste ein 180er, 3–4 zusätzlich ein 180er, 5 zusätzlich ein 90er. " +
     "Leere Liste = Vorgabe (ein 180er je 2 Gäste). Ohne betten nur anzeigen. Ändern erst ohne bestaetigt (Vorschau), dann mit bestaetigt: true.",
   scope: "cleaning:write",
   write: true,
@@ -267,5 +265,5 @@ export const waescheBetten = defineTool({
 
 /** nur die Spannbettlaken einer Menge */
 function pick(q: LaundryQuantity): Partial<LaundryQuantity> {
-  return { beds: q.beds, sheets90: q.sheets90, sheets200: q.sheets200 };
+  return { beds: q.beds, sheets90: q.sheets90 };
 }
