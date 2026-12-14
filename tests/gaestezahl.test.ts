@@ -100,7 +100,7 @@ describe("Gästezahl bestätigt / unbestätigt", () => {
   });
 
   it("Wäsche-Warnung sagt, dass sie unbestätigte Gästezahlen enthält (volle Belegung angenommen)", async () => {
-    await prisma.apartment.update({ where: { id: world.penthouse.id }, data: { laundryBeds: [{ width: 200, persons: 2 }, { width: 180, persons: 2 }, { width: 90, persons: 1 }] } });
+    await prisma.apartment.update({ where: { id: world.penthouse.id }, data: { laundryBeds: [{ width: 180, persons: 2 }, { width: 180, persons: 2 }, { width: 90, persons: 1 }] } });
     const few = Object.fromEntries(Object.keys(DEFAULT_RESERVE).map((k) => [k, 1]));
     await prisma.laundryCount.create({ data: { organizationId: world.org.id, countedOn: new Date("2026-10-29T00:00:00Z"), quantities: few } });
     expect(await maybeSendLaundryAlert(world.org.id)).toBe(true);

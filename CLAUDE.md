@@ -383,9 +383,11 @@ Scrollen bleibt unberührt; im Papierkorb-Ordner ist Wischen aus.
 
 Regel Mathias 30.10.2026, pro Anreise: 1 Badvorleger, Küchentücher (Einstellung);
 je Gast Waschlappen, kleines + großes Handtuch, Kissen- + Bettbezug.
-- **Spannbettlaken nach Größe** (90 / 180 / 200, wie bei Laundrix): `Apartment.laundryBeds` = Betten in
-  Belegungsreihenfolge, je belegtem Bett ein Laken. Penthouse: 200×200 (2 P.), 180×200 (2 P.), Büro-Couch
-  100×200 (1 P., 90er Laken). Lodge: Bett + Ecksofa, beide mit 200er-Laken (je 2 P.) — Entscheidung Mathias: nur 200er, weil 180er im Keller nicht zu unterscheiden sind. Ohne Liste: ein 180er je 2 Gäste. Gesetzt per Migration `20261030235000_laundry_beds_vils17`, ändern per MCP `waesche_betten`.
+- **Spannbettlaken nach Größe** — nur 90 und 180, kein 200er (Mathias 14.12.2026): `Apartment.laundryBeds` = Betten in
+  Belegungsreihenfolge, je belegtem Bett ein Laken. Penthouse: zwei Betten mit 180er-Laken (je 2 P.), Büro-Couch
+  100×200 (1 P., 90er Laken). Lodge: Bett + Ecksofa, beide mit 180er-Laken (je 2 P.). Ohne Liste: ein 180er je 2 Gäste.
+  Gesetzt per Migration `20261030235000_laundry_beds_vils17`, Breite 200 → 180 per `20261214120000_kein_spannbettlaken_200`
+  (dort auch `sheets200` = 0 aus Bestand/Lieferungen/Reserve entfernt), ändern per MCP `waesche_betten` (nur 90/180).
 - **Nie auf den Punkt:** Reserve je Teil (`Organization.laundryReserve`, Vorgabe `DEFAULT_RESERVE`),
   die nach allen Anreisen immer im Keller bleibt (Runterfallen, Flecken, getrennte Betten).
 - **Bestand im Keller** (beide Wohnungen gemeinsam): `LaundryCount` (Zählung gilt am Ende des Tages),

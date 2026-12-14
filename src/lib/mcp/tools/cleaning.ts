@@ -115,7 +115,7 @@ export const reinigungen = defineTool({
             haustiere: a.booking.petCount,
             waesche: {
               bettsets: fittedSheetsTotal(qty),
-              spannbettlaken: { "90er": qty.sheets90, "180er": qty.beds, "200er": qty.sheets200 },
+              spannbettlaken: { "90er": qty.sheets90, "180er": qty.beds },
               handtuecher: qty.towels,
               kuechentuecher: qty.kitchen,
             },

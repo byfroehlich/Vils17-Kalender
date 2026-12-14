@@ -218,7 +218,7 @@ describe("waesche_status", () => {
     const a = await prisma.cleaningAssignment.findUniqueOrThrow({ where: { bookingId: id } });
     expect(a).toMatchObject({ laundryStatus: "ORDERED", laundryNotes: "Bestellung W-123" });
     expect(a.laundryOrderedAt).toBeInstanceOf(Date);
-    expect(a.laundryQuantity).toEqual({ beds: 2, sheets90: 0, sheets200: 0, towels: 8, kitchen: 1, handTowels: 8, pillowCases: 4, duvetCovers: 4, bathMats: 1, washcloths: 4 });
+    expect(a.laundryQuantity).toEqual({ beds: 2, sheets90: 0, towels: 8, kitchen: 1, handTowels: 8, pillowCases: 4, duvetCovers: 4, bathMats: 1, washcloths: 4 });
   });
 
   it("gleicher Stand → unverändert, kein Schreiben", async () => {
@@ -245,7 +245,7 @@ describe("wochenplan", () => {
   });
 
   it("Wäsche reicht nicht → eine Bestand-Warnung mit Tag des Engpasses", async () => {
-    const plenty = { beds: 50, sheets90: 50, sheets200: 50, towels: 50, kitchen: 50, handTowels: 50, pillowCases: 50, duvetCovers: 50, bathMats: 50, washcloths: 50 };
+    const plenty = { beds: 50, sheets90: 50, towels: 50, kitchen: 50, handTowels: 50, pillowCases: 50, duvetCovers: 50, bathMats: 50, washcloths: 50 };
     // Handtücher: 30.10. Lodge 4 P. × 2 = 8, 01.11. Penthouse 5 P. = 5, Reserve 3 → bei 15 reicht es ab 01.11. nicht
     await prisma.laundryCount.create({ data: { organizationId: world.org.id, countedOn: new Date("2026-10-29T00:00:00Z"), quantities: { ...plenty, towels: 15 } } });
     const r = await call("wochenplan", {});
