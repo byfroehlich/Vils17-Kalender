@@ -4,9 +4,10 @@
 // Regel (Mathias, 30.10.2026) — pro Anreise:
 //   je Anreise: 1 Badvorleger, Küchentücher (Wohnungs-Einstellung, Vorgabe 1)
 //   je Gast:    1 Waschlappen, 1 kleines Handtuch, 1 großes Handtuch, 1 Kissenbezug, 1 Bettbezug
-//   Spannbettlaken: je belegtem Bett eines in der passenden Größe (90er, 180er, 200er).
+//   Spannbettlaken: je belegtem Bett eines in der passenden Größe (90er, 180er).
+//     Nur 90er und 180er — kein 200er (Mathias 14.12.2026).
 //     Die Betten einer Wohnung stehen in Apartment.laundryBeds in Belegungsreihenfolge,
-//     z.B. Penthouse [{200,2},{180,2},{90,1}]: 1–2 Gäste → 200er, 3–4 → + 180er, 5 → + 90er.
+//     z.B. Penthouse [{180,2},{180,2},{90,1}]: 1–2 Gäste → 180er, 3–4 → + 180er, 5 → + 90er.
 //     Ohne Bettenliste: 1 × 180er je N Gäste (laundryBedsDivisor, Vorgabe 2).
 // Puffer kommt erst auf die Bestellmenge (siehe laundry-order.ts), nicht auf die einzelne Anreise.
 
@@ -15,8 +16,6 @@ export interface LaundryQuantity {
   beds: number;
   /** Spannbettlaken 90 × 200 (Einzelbett, Schlafcouch bis 100 cm) */
   sheets90: number;
-  /** Spannbettlaken 200–220 × 200 */
-  sheets200: number;
   /** große Handtücher (Körper) */
   towels: number;
   /** Küchentücher */
@@ -31,7 +30,7 @@ export interface LaundryQuantity {
 
 /** Ein Bett einer Wohnung: Breite des Spannbettlakens und Schlafplätze */
 export interface LaundryBed {
-  width: 90 | 180 | 200;
+  width: 90 | 180;
   persons: number;
 }
 
@@ -44,7 +43,6 @@ export interface LaundryConfig {
 }
 
 export const LAUNDRY_ITEMS: { key: keyof LaundryQuantity; label: string; emoji: string }[] = [
-  { key: "sheets200", label: "Spannbettlaken 200", emoji: "🛏" },
   { key: "beds", label: "Spannbettlaken 180", emoji: "🛏" },
   { key: "sheets90", label: "Spannbettlaken 90", emoji: "🛏" },
   { key: "duvetCovers", label: "Bettbezüge", emoji: "🛌" },
@@ -57,12 +55,12 @@ export const LAUNDRY_ITEMS: { key: keyof LaundryQuantity; label: string; emoji: 
 ];
 
 export function emptyLaundryQuantity(): LaundryQuantity {
-  return { beds: 0, sheets90: 0, sheets200: 0, towels: 0, kitchen: 0, handTowels: 0, pillowCases: 0, duvetCovers: 0, bathMats: 0, washcloths: 0 };
+  return { beds: 0, sheets90: 0, towels: 0, kitchen: 0, handTowels: 0, pillowCases: 0, duvetCovers: 0, bathMats: 0, washcloths: 0 };
 }
 
 /** Alle Spannbettlaken zusammen (für kompakte Anzeigen) */
 export function fittedSheetsTotal(q: LaundryQuantity): number {
-  return q.beds + q.sheets90 + q.sheets200;
+  return q.beds + q.sheets90;
 }
 
 /** Bettenliste aus der DB prüfen; ungültig oder leer → null */
@@ -73,13 +71,13 @@ export function parseLaundryBeds(raw: unknown): LaundryBed[] | null {
     if (!b || typeof b !== "object") return null;
     const width = (b as Record<string, unknown>).width;
     const persons = (b as Record<string, unknown>).persons;
-    if ((width !== 90 && width !== 180 && width !== 200) || typeof persons !== "number" || !Number.isInteger(persons) || persons < 1 || persons > 4) return null;
+    if ((width !== 90 && width !== 180) || typeof persons !== "number" || !Number.isInteger(persons) || persons < 1 || persons > 4) return null;
     beds.push({ width, persons });
   }
   return beds;
 }
 
-const SHEET_KEY: Record<LaundryBed["width"], "sheets90" | "beds" | "sheets200"> = { 90: "sheets90", 180: "beds", 200: "sheets200" };
+const SHEET_KEY: Record<LaundryBed["width"], "sheets90" | "beds"> = { 90: "sheets90", 180: "beds" };
 
 export function calculateLaundryQuantity(guestCount: number, apt: LaundryConfig = {}): LaundryQuantity {
   const guests = Math.max(0, guestCount);
