@@ -150,17 +150,17 @@ footer nav{display:flex;gap:20px}
   <ul><li>Check-in ab 15 Uhr, Check-out bis 10 Uhr</li><li>Hunde nach Absprache, 15 € pro Hund und Nacht</li><li>Ortstaxe 3 € pro Person und Nacht, Kinder bis 15 Jahre frei</li><li>WLAN inklusive</li></ul>
 </section>
 <section class="book" data-m="buchungsleiste" aria-labelledby="bh"><div>
-  <div class="promo" id="promo" data-ende="2026-12-21">
-    <span class="kick">✨ Advent in Tirol</span>
+  <div class="promo" id="promo" data-ende="2027-02-22">
+    <span class="kick">❄️ Winterauszeit in Tirol</span>
     <img class="promo-img" src="/assets/lumagica-ehrenberg.webp" alt="Leuchtende Rentiere im Lichterpark Lumagica auf der Burgruine Ehrenberg" width="1400" height="1050" loading="lazy" decoding="async" style="display:block;width:100%;max-width:560px;height:auto;border-radius:12px;margin:14px 0 4px">
-    <h2 id="bh">Lumagica-Wochenende: Lichterzauber auf Burg Ehrenberg</h2>
-    <p>Abends durch den leuchtenden Lichterpark Lumagica an der Burgruine Ehrenberg spazieren, tagsüber über den Weihnachtsmarkt in Füssen bummeln – und danach zurück in eure warme Wohnung in Vils. Bis 11. Dezember gibt es Lumagica mit der Gästekarte sogar zum halben Preis.</p>
-    <p class="deal" style="margin-top:16px;padding:14px 16px;border-radius:10px;background:#f7e6d6;color:#5c2c10"><b style="font-weight:600">Unser Advent-Special: 15&nbsp;% weniger</b> für alle Anreisen bis 22. Dezember – im Penthouse genauso wie in der Lodge. Und wenn ihr direkt hier bei uns bucht, spart ihr noch einmal 10&nbsp;% obendrauf. Ein paar ruhige Tage im winterlichen Tirol waren selten so günstig.</p>
-    <p style="margin-top:14px;font-weight:500">Diese Adventswochenenden sind noch frei:</p>
-    <ul class="wk" aria-label="Freie Adventswochenenden" style="margin-top:8px">
-      <li><b>28.–29.11.</b> · 1. Advent</li><li><b>5.–6.12.</b> · 2. Advent</li><li><b>12.–13.12.</b> · 3. Advent</li><li><b>19.–20.12.</b> · 4. Advent</li>
+    <h2 id="bh">Winterauszeit &amp; Lumagica: nur noch bis 21. Februar</h2>
+    <p>Abends durch den leuchtenden Lichterpark Lumagica an der Burgruine Ehrenberg spazieren, tagsüber Schnee, Ruhe und Bergluft im Außerfern, danach zurück in eure warme Wohnung in Vils. Im Januar hat Lumagica freitags bis sonntags geöffnet, ab 1. Februar jeden Abend. Mit der Gäste Aktiv Card gibt es Lumagica einmal zum halben Preis an der Kasse.</p>
+    <p class="deal" style="margin-top:16px;padding:14px 16px;border-radius:10px;background:#f7e6d6;color:#5c2c10"><b style="font-weight:600">Januar ist bei uns die ruhigste Zeit.</b> Gerade in der Lodge habt ihr noch freie Wahl bei den Terminen. Und wenn ihr direkt hier bei uns bucht, spart ihr 10&nbsp;% auf alle Übernachtungen.</p>
+    <p style="margin-top:14px;font-weight:500">Diese Lumagica-Wochenenden sind noch frei:</p>
+    <ul class="wk" aria-label="Freie Lumagica-Wochenenden" style="margin-top:8px">
+      <li data-ende="2027-01-09"><b>8.–10.1.</b> · Fr bis So</li><li data-ende="2027-01-16"><b>15.–17.1.</b> · Fr bis So</li><li data-ende="2027-01-23"><b>22.–24.1.</b> · Fr bis So</li><li data-ende="2027-01-30"><b>29.–31.1.</b> · Fr bis So</li>
     </ul>
-    <p class="scarce">Lust auf ein Adventswochenende in Tirol? Dann sichert euch euren Termin am besten jetzt, solange er noch frei ist.</p>
+    <p class="scarce">Lust auf ein ruhiges Winterwochenende in Tirol? Dann sichert euch euren Termin, bevor Lumagica am 21. Februar zu Ende geht.</p>
   </div>
   <form class="bar" id="bookbar" onsubmit="return false">
     <label for="apt">Direkt beim Gastgeber buchen · 10 % Rabatt</label>
@@ -175,6 +175,7 @@ footer nav{display:flex;gap:20px}
 <script>
 (function(){var s=document.getElementById('apt'),b=document.getElementById('checkbtn');s.addEventListener('change',function(){b.href='https://booking.smoobu.com/vils17?apartmentId='+s.value;});
 document.querySelectorAll('.deal-tag').forEach(function(t){try{if(new Date()>=new Date(t.dataset.ende+'T00:00:00'))t.remove();}catch(e){}});
+document.querySelectorAll('.wk li[data-ende]').forEach(function(t){try{if(new Date()>=new Date(t.dataset.ende+'T00:00:00'))t.remove();}catch(e){}});
 var p=document.getElementById('promo');try{if(new Date()>=new Date(p.dataset.ende+'T00:00:00')){p.style.display='none';p.parentNode.style.gridTemplateColumns='1fr';}}catch(e){}})();
 </script>
 <section class="perks" data-m="vorteile" aria-labelledby="ph"><div>
